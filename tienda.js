@@ -96,7 +96,7 @@ function pintarCarro() {
   $('#items').innerHTML = carro.map((x, i) => { const p = datosDe(x.id); return `<li>${foto(p)}<div><strong>${p.n}</strong>${p.detalle ? `<small>${p.detalle}</small>` : ''}<small>${p.precio ? plata(p.precio * x.c) : 'Precio a consultar'}</small><div class="cant"><button type="button" data-i="${i}" data-d="-1" aria-label="Quitar uno de ${p.n}">−</button><span>${x.c}</span><button type="button" data-i="${i}" data-d="1" aria-label="Sumar uno de ${p.n}">+</button><button type="button" class="quitar" data-i="${i}" data-d="0" aria-label="Eliminar ${p.n} del carrito">Eliminar</button></div></div></li>`; }).join('');
   const sub = carro.reduce((s, x) => s + (datosDe(x.id).precio || 0) * x.c, 0), falta = carro.some(x => !datosDe(x.id).precio);
   $('#subtotal').textContent = sub ? plata(sub - descuento()) : 'A consultar'; $('#aclara').textContent = (descuento() ? `Ya tiene restado el 15 % (${plata(descuento())}). ` : '') + (sub && falta ? 'Falta sumar las piezas con precio a consultar. ' : '') + 'El precio final se confirma por WhatsApp. El envío se cobra aparte.';
-  $('#lleno').hidden = !n; $('#vacio').hidden = !!n;
+  $('#lleno').hidden = !n; $('#vacio').hidden = !!n; $('#listo').hidden = true;
 }
 $('#segunda').onchange = pintarCarro;
 const agotado = id => id.startsWith('mio:') ? id.slice(4).split('+').some(x => porId[x]?.agotado) : !!porId[id.startsWith('ped:') ? id.split(':')[1] : id]?.agotado;
@@ -108,30 +108,29 @@ $('#items').onclick = e => {
 };
 $('.abrecarro').onclick = () => { pintarCarro(); abrirDlg(dcar); };
 $$('[name=entrega]').forEach(r => r.onchange = () => $('#donde').hidden = $('[name=entrega]:checked').value !== 'envio');
-// Con el panel conectado, el pedido se guarda con un código. Si algo falla, igual sale por WhatsApp
+// Cada pedido lleva su número (AR-XXXXX). Con el panel conectado también se guarda ahí; si algo falla, igual sale por WhatsApp
 const api = (ruta, op = {}) => fetch(`${SB}/rest/v1/${ruta}`, { ...op, headers: { apikey: SBKEY, 'Content-Type': 'application/json' } });
 let ultimo = {};
-$('#datoscli').hidden = !SB;
 $('#finalizar').onclick = e => {
-  let previo = '';
   $('#cerror').textContent = '';
-  if (SB) {
-    const cliente = $('#cnombre').value.trim(), whatsapp = $('#cwsp').value.trim(), num = whatsapp.replace(/\D/g, '');
-    const falta = cliente.length < 2 ? ['#cnombre', 'Escribí tu nombre.'] : num.length < 8 || num.length > 15 ? ['#cwsp', 'Escribí tu WhatsApp con código de área.'] : null;
-    if (falta) { e.preventDefault(); $('#cerror').textContent = falta[1]; $(falta[0]).focus(); return; }
-    const envio = $('[name=entrega]:checked').value;
-    const p = { cliente, whatsapp, entrega: envio, localidad: envio === 'envio' ? $('#localidad').value : '', regalo: $('#regalo').checked, segunda: $('#segunda').checked, nota: $('#nota').value, items: carro.map(x => ({ id: x.id, cantidad: x.c, detalle: (datosDe(x.id).detalle || '').slice(0, 300) })) };
-    const firma = JSON.stringify(p);
-    if (ultimo.firma !== firma) {
-      const AZ = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      ultimo = { firma, codigo: 'AR-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), n => AZ[n % 32]).join('') };
-      const este = ultimo;
-      api('rpc/crear_pedido', { method: 'POST', keepalive: true, body: JSON.stringify({ p: { ...p, codigo: este.codigo } }) }).then(r => { if (!r.ok) este.firma = ''; }).catch(() => { este.firma = ''; });
-    }
-    previo = `Pedido ${ultimo.codigo}\nNombre: ${cliente}\n\n`;
+  const cliente = $('#cnombre').value.trim(), whatsapp = $('#cwsp').value.trim(), num = whatsapp.replace(/\D/g, '');
+  const falta = cliente.length < 2 ? ['#cnombre', 'Escribí tu nombre.'] : num.length < 8 || num.length > 15 ? ['#cwsp', 'Escribí tu WhatsApp con código de área.'] : null;
+  if (falta) { e.preventDefault(); $('#cerror').textContent = falta[1]; $(falta[0]).focus(); return; }
+  const entrega = $('[name=entrega]:checked').value;
+  const p = { cliente, whatsapp, entrega, localidad: entrega === 'envio' ? $('#localidad').value : '', regalo: $('#regalo').checked, segunda: $('#segunda').checked, nota: $('#nota').value, items: carro.map(x => ({ id: x.id, cantidad: x.c, detalle: (datosDe(x.id).detalle || '').slice(0, 300) })) };
+  const firma = JSON.stringify(p);
+  if (ultimo.firma !== firma) { // el mismo pedido enviado dos veces conserva su número
+    const AZ = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    ultimo = { firma, codigo: 'AR-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), n => AZ[n % 32]).join('') };
   }
-  e.currentTarget.href = `https://wa.me/${TELEFONO}?text=${encodeURIComponent(previo + mensaje())}`;
+  const este = ultimo;
+  if (SB && !este.guardado) { este.guardado = true; api('rpc/crear_pedido', { method: 'POST', keepalive: true, body: JSON.stringify({ p: { ...p, codigo: este.codigo } }) }).then(r => { if (!r.ok) este.guardado = false; }).catch(() => { este.guardado = false; }); }
+  const url = `https://wa.me/${TELEFONO}?text=${encodeURIComponent(`Pedido ${este.codigo}\nNombre: ${cliente}\nWhatsApp: ${whatsapp}\n\n${mensaje()}`)}`;
+  e.currentTarget.href = $('#otravez').href = url; $('#nped').textContent = este.codigo; $('#copnum').textContent = 'Copiar';
+  setTimeout(() => { $('#lleno').hidden = true; $('#listo').hidden = false; dcar.scrollTop = 0; $('#listo h3').focus(); });
 };
+$('#copnum').onclick = () => navigator.clipboard?.writeText($('#nped').textContent).then(() => $('#copnum').textContent = 'Copiado', () => {});
+$('#otropedido').onclick = () => { carro = []; ultimo = {}; ['#regalo', '#segunda'].forEach(x => $(x).checked = false); $('#nota').value = ''; pintarCarro(); dcar.close(); $('#velas').scrollIntoView(); };
 // Precios y stock del panel: pisan los que vienen escritos en la página
 if (SB) api('productos?select=id,precio,estado').then(r => r.ok ? r.json() : []).then(l => {
   l.forEach(({ id, precio, estado }) => {

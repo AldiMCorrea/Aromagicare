@@ -210,3 +210,4 @@ dialog .campo{display:grid;gap:6px;font-weight:600;font-size:16px}dialog .campo 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 
 #datoscli{display:grid;gap:12px}:disabled{opacity:.5;cursor:not-allowed}.sinstock .mas{font-size:14px!important;width:auto!important;padding:0 12px!important}.sinstock .mas::before{content:none!important}
+#listo{display:grid;gap:14px}#listo[hidden]{display:none}#listo h3{font:400 30px/1.15 var(--titulo);outline:0}.nped{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--brote);border-radius:16px;padding:10px 20px}.nped strong{font-size:27px;letter-spacing:.04em;user-select:all}.nped .volver{margin:0;min-height:44px}
