@@ -1,5 +1,6 @@
 # Genera index.html. Uso: python3 armar_html.py
-import math,random
+import math,random,hashlib
+V=hashlib.md5(open('estilos.css','rb').read()+open('sitio.js','rb').read()).hexdigest()[:8]  # evita estilos viejos en caché
 random.seed(4)
 IMG={'pino':(408,1100),'rosa-verde':(1000,1011),'concha':(685,1100),'gota':(545,1100),'sandia-frutilla':(651,867),'cereza':(710,847),'rosa-crema':(773,772),'torso':(691,1078),'cuenco-flores':(1000,838),'cubo':(528,535),'margaritas':(866,1029),'frasco-flor':(839,869),'cereza-rosa':(923,879)}
 def img(n,alt='',st='',lazy=True,cls=''):
@@ -45,8 +46,8 @@ open('index.html','w').write(f'''<!doctype html>
 <meta name="description" content="{D}"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#f3f0eb">
 <meta property="og:title" content="Aromagicare | Velas de soja hechas a mano"><meta property="og:description" content="{D}"><meta property="og:type" content="website"><meta property="og:url" content="https://www.shinecba.com/aromagicare/"><meta property="og:image" content="https://www.shinecba.com/aromagicare/img/compartir.jpg">
 <link rel="canonical" href="https://www.shinecba.com/aromagicare/"><link rel="icon" href="img/icono.png">
-<link rel="preload" href="img/concha.webp" as="image"><link rel="stylesheet" href="estilos.css">
-<script>document.documentElement.classList.add('js')</script><script src="sitio.js" defer></script>
+<link rel="preload" href="img/concha.webp" as="image"><link rel="stylesheet" href="estilos.css?v={V}">
+<script>document.documentElement.classList.add('js')</script><script src="sitio.js?v={V}" defer></script>
 </head>
 <body>
 <a class="salto" href="#velas">Ir a las velas</a>
