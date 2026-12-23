@@ -7,3 +7,6 @@ Sitio de velas de soja hechas a mano en Córdoba. HTML, CSS y JavaScript sin dep
 - Los boxes de fiestas se muestran del 15/11 al 1/1. Desde el 26/12 queda solo Año Nuevo.
 
 Se publica en https://www.shinecba.com/aromagicare/ copiando los archivos a la carpeta `aromagicare` del repo Shine-Website.
+
+- `panel.html`: pedidos, precios, stock y compras. Se conecta con `config.js` (solo la clave publicable). Sin conectar, abre en modo de prueba.
+- `imprenta/`: tarjetas para imprimir, con sus PDF.
