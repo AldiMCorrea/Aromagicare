@@ -1,5 +1,6 @@
 # Genera index.html. Uso: python3 armar_html.py
 import math,random,hashlib,json
+import sys as _s,os as _o; _s.path.insert(0,_o.path.expanduser('~/Bocetos/credito-auralix')); from poner import cred as _c,CEL as _l; CREDITO=_c('#35d6e8',extra=_l)
 V=hashlib.md5(open('estilos.css','rb').read()+open('sitio.js','rb').read()+open('tienda.js','rb').read()).hexdigest()[:8]  # evita estilos viejos en caché
 random.seed(4)
 IMG={'pino':(408,1100),'rosa-verde':(1000,1011),'concha':(685,1100),'gota':(545,1100),'sandia-frutilla':(651,867),'cereza':(710,847),'rosa-crema':(773,772),'torso':(691,1078),'cuenco-flores':(1000,838),'cubo':(528,535),'margaritas':(866,1029),'frasco-flor':(839,869),'cereza-rosa':(923,879)}
@@ -154,7 +155,7 @@ open('index.html','w').write(f'''<!doctype html>
 <div><h3>Ayuda</h3><button type="button" data-abre="test">Test de aroma</button><a href="#cuidado">Cuidado de la vela</a><a href="#resenas">Dejar una reseña</a><button type="button" id="arrep">Botón de arrepentimiento</button><a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del consumidor</a></div>
 <div><h3>Contacto</h3><a href="https://wa.me/5493517892061" target="_blank" rel="noopener">WhatsApp 351 789-2061</a><a href="https://www.instagram.com/aromagicare.cba/" target="_blank" rel="noopener">@aromagicare.cba</a><a href="#retiro">Retiros en Duarte Quirós 609, Córdoba</a></div></nav></div>
 <img class="logo" src="img/logo-lino.webp" width="897" height="236" alt="Aromagicare Candles" loading="lazy">
-<div class="pfin"><p>Enviamos a todo el país. Pagás por transferencia.</p><p>© 2026 Aromagicare</p></div></footer>
+<div class="pfin"><p>Enviamos a todo el país. Pagás por transferencia.</p><p>© 2026 Aromagicare</p></div>{CREDITO}</footer>
 <dialog id="pedido" aria-labelledby="tp"><h2 id="tp">Tu pedido</h2><p>Podés cambiar el mensaje antes de enviarlo.</p><label for="msj" style="font-weight:600">Mensaje</label><textarea id="msj"></textarea><div class="acciones"><a class="boton" id="wsp" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="boton linea" id="ig" target="_blank" rel="noopener">Copiar y abrir Instagram</a></div><p id="copiado" role="status"></p><button type="button" class="cerrar">Cerrar</button></dialog>
 <dialog id="carrito" aria-labelledby="tc"><div class="dcab"><h2 id="tc">Tu carrito</h2><button type="button" class="cerrar">Cerrar</button></div><div id="vacio"><p>Todavía no agregaste nada.</p><a class="boton" href="#velas" data-filtro="tipo=velas">Ver las velas</a></div>
 <div id="listo" hidden><h3 tabindex="-1">Tu pedido está armado</h3><p>Número de pedido</p><p class="nped"><strong id="nped"></strong><button type="button" class="volver" id="copnum">Copiar</button></p><p>Se abrió WhatsApp con el detalle: <strong>tocá enviar en el chat para que nos llegue</strong>. Te respondemos por ahí para confirmar el stock y pasarte los datos de la transferencia.</p><div class="acciones"><a class="boton" id="otravez" target="_blank" rel="noopener">Abrir WhatsApp de nuevo</a><button type="button" class="boton linea" id="otropedido">Hacer otro pedido</button></div></div>
